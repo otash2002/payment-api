@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  phone     String    @unique
+  balance   Float     @default(0)  // ← balans!
+  active    Boolean   @default(true)
+  messages  Int       @default(0)
+
+  // Yuborgan to'lovlar
+  sentPayments     Payment[] @relation("sender")
+  // Qabul qilgan to'lovlar
+  receivedPayments Payment[] @relation("receiver")
+}
+
+model Otp {
+  id        Int      @id @default(autoincrement())
+  phone     String
+  code      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id         Int      @id @default(autoincrement())
+  amount     Float
+  senderId   Int
+  receiverId Int
+  createdAt  DateTime @default(now())
+
+  sender     User @relation("sender",   fields: [senderId],   references: [id])
+  receiver   User @relation("receiver", fields: [receiverId], references: [id])
+}
